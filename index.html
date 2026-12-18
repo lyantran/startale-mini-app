@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STAR GM Buddy — Startale GM & Points Tracker</title>
+<meta name="description" content="Track your daily GM streak, estimate STAR Points, follow December missions and build your Startale referral link.">
+<meta property="og:title" content="STAR GM Buddy">
+<meta property="og:description" content="10 GM = 10 STAR. Track streaks, calculate points, never miss a mission.">
+<meta property="og:image" content="https://lyantran.github.io/startale-mini-app/assets/hero.png">
+<meta name="fc:miniapp" content='{"version":"1","imageUrl":"https://lyantran.github.io/startale-mini-app/assets/hero.png","button":{"title":"Open STAR GM Buddy","action":{"type":"launch_miniapp","name":"STAR GM Buddy","url":"https://lyantran.github.io/startale-mini-app/","splashImageUrl":"https://lyantran.github.io/startale-mini-app/assets/splash.png","splashBackgroundColor":"#0b1026"}}}' >
+<link rel="icon" href="assets/icon.png">
+<style>
+:root{--bg:#0b1026;--card:#161d42;--card2:#1d2657;--text:#f4f6ff;--muted:#aab3dd;--gold:#ffd34d;--green:#3ddc97;--pink:#ff7ab6;--line:#2c3773;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2b2a6e,transparent),var(--bg);color:var(--text)}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+header{text-align:center;padding:12px 0 4px}header img{width:84px;height:84px;border-radius:22px}
+h1{margin:10px 0 2px;font-size:30px}.sub{color:var(--muted);margin:0 0 6px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}
+.card h2{margin:0 0 4px;font-size:19px}.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+.big{font-size:44px;font-weight:800;color:var(--gold);line-height:1}
+.bar{height:14px;background:#0d1338;border-radius:99px;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--pink));border-radius:99px;transition:width .4s}
+.dots{display:flex;gap:6px;flex-wrap:wrap}.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.dot.on{background:var(--gold);color:#231a00;border-color:var(--gold);font-weight:700}
+button{background:var(--gold);color:#231a00;border:0;border-radius:14px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+button:disabled{opacity:.45;cursor:default}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500;padding:9px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stats{display:flex;gap:10px;margin-top:12px}.stat{flex:1;background:#0d1338;border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input,select{width:100%;background:#0d1338;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;font-size:16px}
+.out{background:#0d1338;border-radius:14px;padding:14px;margin-top:14px}.out b{color:var(--gold)}
+.mission{border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:10px}
+.mission h3{margin:0 0 3px;font-size:16px}.deadline{color:var(--pink);font-size:13px;font-weight:600}
+.tiers{font-size:13px;color:var(--muted);margin:8px 0;line-height:1.7}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin-top:8px;color:var(--text)}
+.check input{width:auto;margin-top:2px;accent-color:var(--gold)}
+.linkbox{word-break:break-all;background:#0d1338;border-radius:12px;padding:12px;font-size:14px;margin:10px 0}
+.banner{display:none;background:#3a2b00;border:1px solid var(--gold);color:#ffe9a8;border-radius:14px;padding:12px 14px;margin-top:16px;font-size:14px}
+footer{color:var(--muted);font-size:13px;margin-top:22px;line-height:1.6}
+a{color:var(--gold)}details{margin-top:10px}summary{cursor:pointer;color:var(--text);font-weight:600}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--green);color:#04240f;padding:10px 18px;border-radius:99px;font-weight:700;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img src="assets/icon.png" alt="STAR GM Buddy icon">
+<h1>⭐ STAR GM Buddy</h1>
+<p class="sub">Daily GM streaks, STAR Points math &amp; mission deadlines for Startale users.</p>
+</header>
+
+<div class="banner" id="reminderBanner">☀️ You haven't logged today's GM yet. Open the Startale App, tap GM, then come back and mark it here.</div>
+
+<section class="card" aria-label="Daily GM tracker">
+<h2>☀️ Daily GM Tracker</h2>
+<p class="hint">Rule: <b>10 GM = 10 STAR Points</b>. One GM per day in the Startale App.</p>
+<div class="big"><span id="gmCount">0</span><span style="font-size:20px;color:var(--muted)"> / 10 GM</span></div>
+<div class="bar"><i id="gmBar" style="width:0%"></i></div>
+<div class="dots" id="gmDots"></div>
+<p class="hint" id="gmNext" style="margin-top:10px"></p>
+<button id="gmBtn">✅ I did today's GM</button>
+<div class="stats">
+<div class="stat"><b id="streak">0</b><span>Day streak</span></div>
+<div class="stat"><b id="cycles">0</b><span>Payouts done</span></div>
+<div class="stat"><b id="totalGm">0</b><span>Total GM</span></div>
+</div>
+<label for="remindTime">Daily reminder time (while this app is open)</label>
+<div class="row">
+<input type="time" id="remindTime" value="09:00">
+<button class="ghost" id="notifyBtn" type="button">Enable notifications</button>
+</div>
+<p class="hint" id="historyLine" style="margin-top:12px"></p>
+<button class="ghost" id="undoBtn" type="button">Undo today's GM</button>
+</section>
+
+<section class="card" aria-label="STAR Points calculator">
+<h2>🧮 STAR Points Calculator</h2>
+<p class="hint">Estimate monthly points from the three everyday sources.</p>
+<label for="calcGmDays">GM days per month</label>
+<input type="number" id="calcGmDays" min="0" max="31" value="30">
+<label for="calcRef">Friends' total STAR Points / month (you earn 10%, cap 200/month)</label>
+<input type="number" id="calcRef" min="0" value="1000">
+<label for="calcLiq">Liquidity vault points per day (Earn vault lists ~0.25/day)</label>
+<input type="number" id="calcLiq" min="0" step="0.01" value="0.25">
+<div class="out" id="calcOut"></div>
+</section>
+
+<section class="card" aria-label="December missions">
+<h2>🎯 December Missions</h2>
+<p class="hint">Capital missions — amounts are real deposits. This app only tracks them; it never moves funds.</p>
+<div class="mission">
+<h3>IP Vault (ipUSD, hold 7 days)</h3>
+<div class="deadline" data-deadline="2026-12-27T23:59:59"></div>
+<p class="tiers">100 ipUSD → 300 pts · 200 → 600 · 500 → 1,500 · 1,000 → 3,000 · 2,000 → 6,000<br>Points land within 7 days after the mission ends.</p>
+<label class="check"><input type="checkbox" data-mission="ip-deposit"> Deposited ipUSD</label>
+<label class="check"><input type="checkbox" data-mission="ip-hold"> Held the full 7 days</label>
+<label class="check"><input type="checkbox" data-mission="ip-points"> Points received</label>
+</div>
+<div class="mission">
+<h3>Startale Shield (USDSC on Soneium, hold ≥7 days)</h3>
+<div class="deadline" data-deadline="2027-01-07T23:59:59"></div>
+<p class="tiers">100 USDSC → 50 pts · 300 → 100 · 500 → 350 (cumulative tiers as listed in-app)</p>
+<label class="check"><input type="checkbox" data-mission="shield-deposit"> Deposited USDSC</label>
+<label class="check"><input type="checkbox" data-mission="shield-hold"> Held at least 7 days</label>
+<label class="check"><input type="checkbox" data-mission="shield-points"> Points received</label>
+</div>
+</section>
+
+<section class="card" aria-label="Referral link builder">
+<h2>🔗 Referral Link Builder</h2>
+<p class="hint">You earn 10% of friends' STAR Points daily, capped at 200/month.</p>
+<label for="refCode">Your referral code</label>
+<input type="text" id="refCode" placeholder="e.g. IHRQWE44" autocomplete="off">
+<div class="linkbox" id="refLink">Enter your code to build your link.</div>
+<div class="row">
+<button id="copyBtn" type="button">Copy link</button>
+<button class="ghost" id="shareBtn" type="button">Share</button>
+</div>
+</section>
+
+<footer>
+<details>
+<summary>Privacy</summary>
+<p>STAR GM Buddy is a read-only tracker. It never asks for a wallet connection, seed phrase, private key, password or signature, and it cannot move funds. Everything you enter (GM history, checklist, referral code, reminder time) is stored only in your browser's local storage on this device. No backend, no analytics, no data leaves your device. Clearing browser data erases it.</p>
+</details>
+<details>
+<summary>Support &amp; disclaimer</summary>
+<p>Unofficial community utility, not affiliated with Startale. STAR Points rules (10 GM = 10 points, referral 10% capped at 200/month, mission tiers and deadlines) are taken from the Startale App as of December 2026 and can change at Startale's discretion — always confirm in the official app before depositing. Points have no guaranteed cash value. For Startale account help, use the official Startale App support. For bugs in this tracker, open an issue on its GitHub repository.</p>
+</details>
+<p>Made for Startale GM grinders ☀️</p>
+</footer>
+</div>
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+"use strict";
+const store=(()=>{let mem={};let ok=false;try{localStorage.setItem("__t","1");localStorage.removeItem("__t");ok=true}catch(e){}
+return{get(k,d){try{if(ok){const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}}catch(e){}return k in mem?mem[k]:d},
+set(k,v){mem[k]=v;try{if(ok)localStorage.setItem(k,JSON.stringify(v))}catch(e){}}}})();
+const $=id=>document.getElementById(id);
+const todayKey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let gmDays=store.get("sgb.gmDays",[]);           // array of yyyy-mm-dd
+let missions=store.get("sgb.missions",{});
+let refCode=store.get("sgb.refCode","");
+let remindTime=store.get("sgb.remindTime","09:00");
+
+function streak(){const set=new Set(gmDays);let n=0;const d=new Date();
+if(!set.has(todayKey(d)))d.setDate(d.getDate()-1);
+while(set.has(todayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderGm(){
+ const total=gmDays.length,cycle=total%10,doneToday=gmDays.includes(todayKey());
+ $("gmCount").textContent=cycle;$("gmBar").style.width=(cycle*10)+"%";
+ $("gmDots").innerHTML=Array.from({length:10},(_,i)=>`<div class="dot ${i<cycle?"on":""}">${i<cycle?"☀":""}</div>`).join("");
+ $("gmNext").textContent=cycle===0&&total>0?"🎉 Cycle complete — 10 STAR Points earned. New cycle started!":
+   `${10-cycle} more GM day${10-cycle===1?"":"s"} until your next 10 STAR Points.`;
+ $("gmBtn").disabled=doneToday;$("gmBtn").textContent=doneToday?"✅ GM logged for today — see you tomorrow":"✅ I did today's GM";
+ $("streak").textContent=streak();$("cycles").textContent=Math.floor(total/10);$("totalGm").textContent=total;
+ $("reminderBanner").style.display=doneToday?"none":"block";
+ const last=[...gmDays].sort().slice(-7);
+ $("historyLine").textContent=last.length?"Recent GM: "+last.join(" · "):"No GM logged yet — today is day one.";
+}
+$("gmBtn").onclick=()=>{const t=todayKey();if(!gmDays.includes(t)){gmDays.push(t);store.set("sgb.gmDays",gmDays);renderGm();toast("GM logged ☀️")}};
+$("undoBtn").onclick=()=>{gmDays=gmDays.filter(d=>d!==todayKey());store.set("sgb.gmDays",gmDays);renderGm()};
+$("remindTime").value=remindTime;
+$("remindTime").onchange=e=>{remindTime=e.target.value;store.set("sgb.remindTime",remindTime)};
+$("notifyBtn").onclick=async()=>{if(!("Notification"in window)){toast("Notifications not supported");return}
+ const p=await Notification.requestPermission();toast(p==="granted"?"Reminders on":"Notifications blocked")};
+setInterval(()=>{const now=new Date();const hhmm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ if(hhmm===remindTime&&!gmDays.includes(todayKey())&&"Notification"in window&&Notification.permission==="granted")
+  new Notification("☀️ GM time!",{body:"Do today's GM in the Startale App, then log it in STAR GM Buddy."})},30000);
+
+function renderCalc(){
+ const gm=Math.min(31,Math.max(0,+$("calcGmDays").value||0));
+ const ref=Math.min(200,Math.max(0,(+$("calcRef").value||0)*0.10));
+ const liq=Math.max(0,+$("calcLiq").value||0)*30;
+ const gmPts=Math.floor(gm/10)*10,total=gmPts+ref+liq;
+ $("calcOut").innerHTML=`GM: <b>${gmPts}</b> pts · Referral: <b>${ref.toFixed(0)}</b> pts · Liquidity: <b>${liq.toFixed(1)}</b> pts<br>`+
+ `Estimated total: <b>${total.toFixed(0)} STAR Points / month</b> (~${(total*12).toFixed(0)} / year)<br>`+
+ `<span style="color:var(--muted);font-size:13px">GM pays in blocks of 10 days = 10 pts. Referral capped at 200/month, resets on the 1st.</span>`;
+}
+["calcGmDays","calcRef","calcLiq"].forEach(id=>$(id).addEventListener("input",renderCalc));
+
+function renderDeadlines(){document.querySelectorAll("[data-deadline]").forEach(el=>{
+ const end=new Date(el.dataset.deadline),days=Math.ceil((end-new Date())/864e5);
+ el.textContent="⏰ Ends "+end.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})+
+  (days>0?` — ${days} day${days===1?"":"s"} left`:days===0?" — ends today":" — ended")})}
+document.querySelectorAll("[data-mission]").forEach(cb=>{cb.checked=!!missions[cb.dataset.mission];
+ cb.onchange=()=>{missions[cb.dataset.mission]=cb.checked;store.set("sgb.missions",missions)}});
+
+function renderRef(){const code=$("refCode").value.trim().toUpperCase();
+ $("refLink").textContent=code?`https://app.startale.com/sign-up?code=${encodeURIComponent(code)}`:"Enter your code to build your link.";
+ store.set("sgb.refCode",code)}
+$("refCode").value=refCode;$("refCode").addEventListener("input",renderRef);
+$("copyBtn").onclick=async()=>{const link=$("refLink").textContent;if(!link.startsWith("http")){toast("Enter your code first");return}
+ try{await navigator.clipboard.writeText(link);toast("Link copied!")}catch(e){toast("Copy failed — long-press the link")}};
+$("shareBtn").onclick=async()=>{const link=$("refLink").textContent;if(!link.startsWith("http")){toast("Enter your code first");return}
+ const data={title:"STAR GM Buddy",text:"Join Startale and grind STAR Points with daily GM ☀️",url:link};
+ if(navigator.share){try{await navigator.share(data)}catch(e){}}else{try{await navigator.clipboard.writeText(link);toast("Link copied!")}catch(e){}}};
+
+let toastTimer;function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",2200)}
+
+renderGm();renderCalc();renderDeadlines();renderRef();
+</script>
+</body>
+</html>
